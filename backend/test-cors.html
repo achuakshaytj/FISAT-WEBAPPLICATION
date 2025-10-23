@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CORS Image Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-container { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        .success { border-color: green; background: #f0fff0; }
+        .error { border-color: red; background: #fff0f0; }
+        img { max-width: 300px; height: auto; margin: 10px 0; }
+        .status { font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 FISAT CORS Image Loading Test</h1>
+    
+    <div class="test-container" id="test1">
+        <h3>Test 1: Original /uploads/ endpoint</h3>
+        <div class="status" id="status1">Loading...</div>
+        <img id="img1" src="http://localhost:5001/uploads/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg" alt="Test Image 1">
+    </div>
+    
+    <div class="test-container" id="test2">
+        <h3>Test 2: New /api/file/ endpoint</h3>
+        <div class="status" id="status2">Loading...</div>
+        <img id="img2" src="http://localhost:5001/api/file/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg" alt="Test Image 2">
+    </div>
+    
+    <div class="test-container">
+        <h3>📋 Instructions for Frontend</h3>
+        <p>If Test 2 works but Test 1 doesn't, update your frontend to use:</p>
+        <code>http://localhost:5001/api/file/[path]</code>
+        <p>Instead of:</p>
+        <code>http://localhost:5001/uploads/[path]</code>
+    </div>
+
+    <script>
+        // Test image 1 (original endpoint)
+        const img1 = document.getElementById('img1');
+        const status1 = document.getElementById('status1');
+        const test1 = document.getElementById('test1');
+        
+        img1.onload = () => {
+            status1.textContent = '✅ SUCCESS - Original endpoint works!';
+            status1.style.color = 'green';
+            test1.classList.add('success');
+        };
+        
+        img1.onerror = () => {
+            status1.textContent = '❌ FAILED - CORS blocked or file not found';
+            status1.style.color = 'red';
+            test1.classList.add('error');
+        };
+        
+        // Test image 2 (new API endpoint)
+        const img2 = document.getElementById('img2');
+        const status2 = document.getElementById('status2');
+        const test2 = document.getElementById('test2');
+        
+        img2.onload = () => {
+            status2.textContent = '✅ SUCCESS - API endpoint works!';
+            status2.style.color = 'green';
+            test2.classList.add('success');
+        };
+        
+        img2.onerror = () => {
+            status2.textContent = '❌ FAILED - CORS blocked or file not found';
+            status2.style.color = 'red';
+            test2.classList.add('error');
+        };
+        
+        // Log any console errors
+        window.addEventListener('error', (e) => {
+            console.error('Image loading error:', e);
+        });
+    </script>
+</body>
+</html>

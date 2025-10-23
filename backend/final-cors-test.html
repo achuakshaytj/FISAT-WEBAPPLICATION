@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Final CORS Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .test { margin: 20px 0; padding: 15px; border: 2px solid #ddd; border-radius: 8px; }
+        .success { border-color: #4caf50; background: #f0fff0; }
+        .error { border-color: #f44336; background: #fff0f0; }
+        .loading { border-color: #2196f3; background: #f0f8ff; }
+        img { max-width: 300px; height: auto; margin: 10px 0; border: 1px solid #ddd; }
+        .status { font-weight: bold; margin: 10px 0; }
+        .url { font-family: monospace; background: #f5f5f5; padding: 5px; border-radius: 3px; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 FISAT CORS Final Test</h1>
+        <p>Testing image loading from different origins to verify CORS is working.</p>
+        
+        <div class="test loading" id="test1">
+            <h3>Test 1: /uploads/ endpoint (Original)</h3>
+            <div class="url">http://localhost:5001/uploads/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg</div>
+            <div class="status" id="status1">🔄 Loading...</div>
+            <img id="img1" alt="Test Image 1" style="display: none;">
+        </div>
+        
+        <div class="test loading" id="test2">
+            <h3>Test 2: /api/file/ endpoint (Alternative)</h3>
+            <div class="url">http://localhost:5001/api/file/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg</div>
+            <div class="status" id="status2">🔄 Loading...</div>
+            <img id="img2" alt="Test Image 2" style="display: none;">
+        </div>
+        
+        <div class="test" id="results" style="display: none;">
+            <h3>📋 Results & Recommendations</h3>
+            <div id="recommendation"></div>
+        </div>
+    </div>
+
+    <script>
+        let test1Success = false;
+        let test2Success = false;
+        let testsCompleted = 0;
+        
+        function updateResults() {
+            testsCompleted++;
+            if (testsCompleted === 2) {
+                const resultsDiv = document.getElementById('results');
+                const recommendationDiv = document.getElementById('recommendation');
+                
+                resultsDiv.style.display = 'block';
+                
+                if (test1Success && test2Success) {
+                    recommendationDiv.innerHTML = `
+                        <p><strong>✅ Both endpoints work!</strong></p>
+                        <p>You can use either URL format in your frontend:</p>
+                        <ul>
+                            <li><code>/uploads/[path]</code> - Original static serving</li>
+                            <li><code>/api/file/[path]</code> - API endpoint</li>
+                        </ul>
+                        <p>The CORS issue has been resolved! 🎉</p>
+                    `;
+                    resultsDiv.classList.add('success');
+                } else if (test2Success) {
+                    recommendationDiv.innerHTML = `
+                        <p><strong>⚠️ Use /api/file/ endpoint</strong></p>
+                        <p>Update your frontend to use:</p>
+                        <code>http://localhost:5001/api/file/[path]</code>
+                        <p>Instead of:</p>
+                        <code>http://localhost:5001/uploads/[path]</code>
+                    `;
+                    resultsDiv.classList.add('success');
+                } else if (test1Success) {
+                    recommendationDiv.innerHTML = `
+                        <p><strong>✅ Original endpoint works</strong></p>
+                        <p>Continue using:</p>
+                        <code>http://localhost:5001/uploads/[path]</code>
+                    `;
+                    resultsDiv.classList.add('success');
+                } else {
+                    recommendationDiv.innerHTML = `
+                        <p><strong>❌ Both endpoints failed</strong></p>
+                        <p>Check browser console for detailed error messages.</p>
+                        <p>The server may need to be restarted.</p>
+                    `;
+                    resultsDiv.classList.add('error');
+                }
+            }
+        }
+        
+        // Test 1: Original uploads endpoint
+        const img1 = document.getElementById('img1');
+        const status1 = document.getElementById('status1');
+        const test1 = document.getElementById('test1');
+        
+        img1.src = 'http://localhost:5001/uploads/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg';
+        
+        img1.onload = () => {
+            status1.innerHTML = '✅ SUCCESS - Image loaded successfully!';
+            test1.classList.remove('loading');
+            test1.classList.add('success');
+            img1.style.display = 'block';
+            test1Success = true;
+            updateResults();
+        };
+        
+        img1.onerror = (error) => {
+            status1.innerHTML = '❌ FAILED - CORS blocked or file not found';
+            test1.classList.remove('loading');
+            test1.classList.add('error');
+            console.error('Test 1 error:', error);
+            updateResults();
+        };
+        
+        // Test 2: API file endpoint
+        const img2 = document.getElementById('img2');
+        const status2 = document.getElementById('status2');
+        const test2 = document.getElementById('test2');
+        
+        img2.src = 'http://localhost:5001/api/file/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg';
+        
+        img2.onload = () => {
+            status2.innerHTML = '✅ SUCCESS - Image loaded successfully!';
+            test2.classList.remove('loading');
+            test2.classList.add('success');
+            img2.style.display = 'block';
+            test2Success = true;
+            updateResults();
+        };
+        
+        img2.onerror = (error) => {
+            status2.innerHTML = '❌ FAILED - CORS blocked or file not found';
+            test2.classList.remove('loading');
+            test2.classList.add('error');
+            console.error('Test 2 error:', error);
+            updateResults();
+        };
+        
+        // Timeout fallback
+        setTimeout(() => {
+            if (testsCompleted < 2) {
+                console.log('Tests taking too long, check network connectivity');
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

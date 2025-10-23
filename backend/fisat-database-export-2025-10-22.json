@@ -1,0 +1,61 @@
+{
+  "exportDate": "2025-10-22T09:30:07.954Z",
+  "database": "fisat_db",
+  "collections": {
+    "linkweedmthreads": {
+      "count": 0,
+      "documents": []
+    },
+    "linkweemessages": {
+      "count": 0,
+      "documents": []
+    },
+    "linkweeposts": {
+      "count": 0,
+      "documents": []
+    },
+    "linkweecomments": {
+      "count": 0,
+      "documents": []
+    },
+    "users": {
+      "count": 0,
+      "documents": []
+    },
+    "applications": {
+      "count": 1,
+      "documents": [
+        {
+          "_id": "68f8a242ad1bfaa788d82feb",
+          "applicationId": "STUDENT930656164",
+          "type": "student",
+          "status": "pending",
+          "email": "auldriyadcunha@gmail.com",
+          "phone": "6360785076",
+          "whyFisat": "http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/",
+          "studentData": {
+            "studentName": "hbglhjbjk",
+            "fatherName": "efef",
+            "motherName": "efewf",
+            "previousInstitution": "dcdvc",
+            "educationStream": "Science (PCB)",
+            "cgpa": "10",
+            "preferredProgram": "Computer Science & Design"
+          },
+          "submittedAt": "2025-10-22T09:22:10.660Z",
+          "createdAt": "2025-10-22T09:22:10.662Z",
+          "updatedAt": "2025-10-22T09:22:10.662Z",
+          "__v": 0
+        }
+      ]
+    },
+    "notes": {
+      "count": 0,
+      "documents": []
+    },
+    "linkweedmmessages": {
+      "count": 0,
+      "documents": []
+    }
+  }
+}

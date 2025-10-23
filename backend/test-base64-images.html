@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Base64 Image Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .test { margin: 20px 0; padding: 15px; border: 2px solid #ddd; border-radius: 8px; }
+        .success { border-color: #4caf50; background: #f0fff0; }
+        .error { border-color: #f44336; background: #fff0f0; }
+        .loading { border-color: #2196f3; background: #f0f8ff; }
+        img { max-width: 300px; height: auto; margin: 10px 0; border: 1px solid #ddd; }
+        .status { font-weight: bold; margin: 10px 0; }
+        .url { font-family: monospace; background: #f5f5f5; padding: 5px; border-radius: 3px; word-break: break-all; font-size: 12px; }
+        .json-response { background: #f8f8f8; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px; max-height: 200px; overflow-y: auto; }
+        button { background: #2196f3; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #1976d2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Base64 Image API Test</h1>
+        <p>Testing the new base64 image endpoint that bypasses CORS completely.</p>
+        
+        <div class="test loading" id="test1">
+            <h3>Test 1: Fetch Image as Base64 JSON</h3>
+            <div class="url">GET /api/image-base64/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg</div>
+            <div class="status" id="status1">🔄 Loading...</div>
+            <button onclick="testBase64API()">Test API</button>
+            <div id="response1" class="json-response" style="display: none;"></div>
+        </div>
+        
+        <div class="test loading" id="test2">
+            <h3>Test 2: Display Base64 Image</h3>
+            <div class="status" id="status2">⏳ Waiting for API test...</div>
+            <img id="img2" alt="Base64 Test Image" style="display: none;">
+        </div>
+        
+        <div class="test" id="usage" style="display: none;">
+            <h3>📋 Frontend Usage</h3>
+            <div id="usageContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let base64DataUrl = null;
+        
+        async function testBase64API() {
+            const status1 = document.getElementById('status1');
+            const test1 = document.getElementById('test1');
+            const response1 = document.getElementById('response1');
+            
+            try {
+                status1.innerHTML = '🔄 Fetching image as base64...';
+                
+                const response = await fetch('http://localhost:5001/api/image-base64/linkwee/2025/10/1761126575743_2rer9i_4147-3840x2160-desktop-4k-porsche-wallpaper__1_.jpg');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                // Display response
+                response1.innerHTML = JSON.stringify(data, null, 2);
+                response1.style.display = 'block';
+                
+                if (data.success && data.dataUrl) {
+                    status1.innerHTML = '✅ SUCCESS - Base64 data received!';
+                    test1.classList.remove('loading');
+                    test1.classList.add('success');
+                    
+                    base64DataUrl = data.dataUrl;
+                    testImageDisplay();
+                    showUsage();
+                } else {
+                    throw new Error(data.error || 'Unknown error');
+                }
+                
+            } catch (error) {
+                status1.innerHTML = `❌ FAILED - ${error.message}`;
+                test1.classList.remove('loading');
+                test1.classList.add('error');
+                response1.innerHTML = `Error: ${error.message}`;
+                response1.style.display = 'block';
+                console.error('Base64 API test failed:', error);
+            }
+        }
+        
+        function testImageDisplay() {
+            const status2 = document.getElementById('status2');
+            const test2 = document.getElementById('test2');
+            const img2 = document.getElementById('img2');
+            
+            if (!base64DataUrl) {
+                status2.innerHTML = '❌ No base64 data available';
+                test2.classList.add('error');
+                return;
+            }
+            
+            status2.innerHTML = '🔄 Loading base64 image...';
+            
+            img2.onload = () => {
+                status2.innerHTML = '✅ SUCCESS - Base64 image displayed!';
+                test2.classList.remove('loading');
+                test2.classList.add('success');
+                img2.style.display = 'block';
+            };
+            
+            img2.onerror = () => {
+                status2.innerHTML = '❌ FAILED - Invalid base64 data';
+                test2.classList.remove('loading');
+                test2.classList.add('error');
+            };
+            
+            img2.src = base64DataUrl;
+        }
+        
+        function showUsage() {
+            const usage = document.getElementById('usage');
+            const usageContent = document.getElementById('usageContent');
+            
+            usageContent.innerHTML = `
+                <h4>✅ Base64 API is working! Here's how to use it:</h4>
+                
+                <h5>1. Simple JavaScript Fetch:</h5>
+                <pre><code>const response = await fetch('/api/image-base64/path/to/image.jpg');
+const data = await response.json();
+if (data.success) {
+    document.getElementById('myImg').src = data.dataUrl;
+}</code></pre>
+                
+                <h5>2. React Component (using the utility I created):</h5>
+                <pre><code>import { Base64Image } from '@/utils/imageUtils';
+
+// Simple usage
+&lt;Base64Image 
+    imagePath="linkwee/2025/10/filename.jpg" 
+    alt="My Image" 
+    className="w-64 h-64 object-cover"
+/&gt;
+
+// With loading states
+const { dataUrl, loading, error } = useBase64Image('path/to/image.jpg');
+if (loading) return &lt;div&gt;Loading...&lt;/div&gt;;
+if (error) return &lt;div&gt;Error: {error}&lt;/div&gt;;
+return &lt;img src={dataUrl} alt="Image" /&gt;;</code></pre>
+                
+                <h5>3. Convert existing URLs:</h5>
+                <pre><code>import { convertUrlToBase64 } from '@/utils/imageUtils';
+
+const oldUrl = 'http://localhost:5001/uploads/path/to/image.jpg';
+const base64Url = await convertUrlToBase64(oldUrl);
+// Now use base64Url instead of oldUrl</code></pre>
+                
+                <p><strong>🎉 Benefits:</strong></p>
+                <ul>
+                    <li>✅ No CORS issues</li>
+                    <li>✅ Works from any origin</li>
+                    <li>✅ Can be cached by browser</li>
+                    <li>✅ Works offline once loaded</li>
+                </ul>
+                
+                <p><strong>⚠️ Note:</strong> Base64 images are ~33% larger than binary, but eliminate CORS completely!</p>
+            `;
+            
+            usage.style.display = 'block';
+            usage.classList.add('success');
+        }
+        
+        // Auto-start test
+        window.onload = () => {
+            testBase64API();
+        };
+    </script>
+</body>
+</html>

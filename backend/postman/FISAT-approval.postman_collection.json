@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "FISAT Approval E2E",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end flow: admin signup/login, submit applications, approve, verify status."
+  },
+  "item": [
+    {
+      "name": "Admin - Signup",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/auth/signup", "host": ["{{baseUrl}}"], "path": ["api", "auth", "signup"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin1\",\n  \"email\": \"admin1@fisat.ac.in\",\n  \"password\": \"Admin@12345\",\n  \"userType\": \"admin\",\n  \"name\": \"Admin One\",\n  \"phone\": \"+91 99999 99999\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('adminToken', res.data.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+        
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin1\",\n  \"password\": \"Admin@12345\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submit Application - Student",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('studentAppId', res.data.applicationId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/applications/submit", "host": ["{{baseUrl}}"], "path": ["api", "applications", "submit"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"student\",\n  \"email\": \"student.test+1@example.com\",\n  \"phone\": \"+91 90000 00001\",\n  \"whyFisat\": \"I want to join FISAT because of its strong academic culture and great faculty. This is more than 50 chars.\",\n  \"studentData\": {\n    \"studentName\": \"Test Student\",\n    \"previousInstitution\": \"ABC School\",\n    \"educationStream\": \"Science\",\n    \"cgpa\": \"9.2\",\n    \"preferredProgram\": \"B.Tech CSE\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Approve Student Application (by _id)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/applications/{{studentMongoId}}/approve",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "applications", "{{studentMongoId}}", "approve"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewNotes\": \"Approved for student admission\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Submit Application - Faculty",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.collectionVariables.set('facultyAppId', res.data.applicationId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": { "raw": "{{baseUrl}}/api/applications/submit", "host": ["{{baseUrl}}"], "path": ["api", "applications", "submit"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"faculty\",\n  \"email\": \"faculty.test+1@example.com\",\n  \"phone\": \"+91 90000 00002\",\n  \"whyFisat\": \"I want to join FISAT as faculty to contribute to research and teaching. This is more than 50 chars.\",\n  \"facultyData\": {\n    \"name\": \"Test Faculty\",\n    \"preferredSubject\": \"Mathematics\"\n  }\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin - Approve Faculty Application (by _id)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/applications/{{facultyMongoId}}/approve",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "admin", "applications", "{{facultyMongoId}}", "approve"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewNotes\": \"Approved for faculty role\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Application Status (by applicationId)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/applications/status/{{applicationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "applications", "status", "{{applicationId}}"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001" },
+    { "key": "adminToken", "value": "" },
+    { "key": "studentMongoId", "value": "" },
+    { "key": "facultyMongoId", "value": "" },
+    { "key": "applicationId", "value": "" }
+  ]
+}

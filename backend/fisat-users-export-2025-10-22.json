@@ -1,0 +1,30 @@
+{
+  "exportDate": "2025-10-22T09:28:17.789Z",
+  "totalUsers": 0,
+  "totalApplications": 1,
+  "users": [],
+  "applications": [
+    {
+      "_id": "68f8a242ad1bfaa788d82feb",
+      "applicationId": "STUDENT930656164",
+      "type": "student",
+      "status": "pending",
+      "email": "auldriyadcunha@gmail.com",
+      "phone": "6360785076",
+      "whyFisat": "http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/http://10.0.21.32:3001/",
+      "studentData": {
+        "studentName": "hbglhjbjk",
+        "fatherName": "efef",
+        "motherName": "efewf",
+        "previousInstitution": "dcdvc",
+        "educationStream": "Science (PCB)",
+        "cgpa": "10",
+        "preferredProgram": "Computer Science & Design"
+      },
+      "submittedAt": "2025-10-22T09:22:10.660Z",
+      "createdAt": "2025-10-22T09:22:10.662Z",
+      "updatedAt": "2025-10-22T09:22:10.662Z",
+      "__v": 0
+    }
+  ]
+}
